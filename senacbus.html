@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SenacBus</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600;700&display=swap');
+
+        :root {
+            --blue: #004587;
+            --blue-mid: #0056a0;
+            --blue-light: #e8f1fb;
+            --orange: #f68b1f;
+            --orange-light: #fff4e6;
+            --gray-bg: #f4f6f9;
+            --gray-light: #edf0f4;
+            --gray-border: #dde2ea;
+            --text-main: #1a2233;
+            --text-muted: #6b7a93;
+            --white: #ffffff;
+            --success: #22c55e;
+            --radius: 18px;
+            --radius-sm: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            height: 100%;
+            font-family: 'Nunito Sans', 'Segoe UI', sans-serif;
+            background: var(--gray-bg);
+            overflow: hidden;
+        }
+
+        /* ========== SPLASH ========== */
+        #splash {
+            position: fixed; inset: 0;
+            background: var(--blue);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        #splash.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+
+        .splash-logo {
+            width: 240px;
+            animation: splashPop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both;
+        }
+        @keyframes splashPop {
+            from { opacity: 0; transform: scale(0.7) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .splash-bar {
+            width: 48px; height: 4px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 999px;
+            margin-top: 48px;
+            overflow: hidden;
+        }
+        .splash-bar-inner {
+            height: 100%; width: 0;
+            background: var(--orange);
+            border-radius: 999px;
+            animation: loadBar 2s ease forwards 0.6s;
+        }
+        @keyframes loadBar { to { width: 100%; } }
+
+        /* ========== APP SHELL ========== */
+        #app {
+            display: none;
+            max-width: 430px;
+            margin: 0 auto;
+            height: 100vh;
+            background: var(--white);
+            overflow: hidden;
+            position: relative;
+        }
+        #app.visible { display: flex; flex-direction: column; }
+
+        /* ========== VIEWS ========== */
+        .view {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            height: 100%;
+        }
+        .view.active { display: flex; }
+
+        /* ========== HOME HEADER ========== */
+        .home-header {
+            background: var(--blue);
+            padding: 20px 20px 32px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .home-header::after {
+            content: '';
+            position: absolute;
+            bottom: -28px; left: 0; right: 0;
+            height: 56px;
+            background: var(--white);
+            border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+        }
+        .header-top {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .logo-img { height: 36px; filter: brightness(0) invert(1); }
+        .notif-btn {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%; border: none;
+            color: white; font-size: 17px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .greeting {
+            font-family: 'Nunito', sans-serif;
+            font-size: 13px; opacity: 0.8; margin-bottom: 2px;
+        }
+        .greeting strong { font-size: 20px; font-weight: 800; opacity: 1; display: block; }
+
+        /* ========== CARD CARTÃO ========== */
+        .card-section { padding: 28px 18px 10px; }
+        .transit-card {
+            background: linear-gradient(135deg, var(--blue) 0%, #0077cc 60%, #0056a0 100%);
+            border-radius: var(--radius);
+            padding: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,69,135,0.28);
+        }
+        .transit-card::before {
+            content: '';
+            position: absolute;
+            top: -30px; right: -20px;
+            width: 130px; height: 130px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 50%;
+        }
+        .transit-card::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; right: 30px;
+            width: 100px; height: 100px;
+            background: rgba(246,139,31,0.2);
+            border-radius: 50%;
+        }
+        .card-top {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 24px;
+        }
+        .card-logo { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; }
+        .card-logo span { color: var(--orange); }
+        .card-chip {
+            width: 32px; height: 24px;
+            background: linear-gradient(135deg, #f5c842, #e0a800);
+            border-radius: 5px;
+        }
+        .card-number {
+            font-family: 'Courier New', monospace;
+            font-size: 14px; letter-spacing: 2px;
+            opacity: 0.9; margin-bottom: 16px;
+        }
+        .card-bottom {
+            display: flex; justify-content: space-between; align-items: flex-end;
+        }
+        .card-label { font-size: 10px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
+        .card-value { font-size: 13px; font-weight: 700; margin-top: 2px; }
+        .card-balance { text-align: right; }
+        .balance-amount {
+            font-family: 'Nunito', sans-serif;
+            font-size: 22px; font-weight: 800;
+        }
+
+        /* ========== QUICK ACTIONS ========== */
+        .section-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 15px; font-weight: 700;
+            color: var(--text-main);
+            padding: 0 18px; margin: 18px 0 12px;
+        }
+        .quick-actions {
+            display: flex; gap: 10px;
+            padding: 0 18px; overflow-x: auto;
+            scrollbar-width: none; -ms-overflow-style: none;
+        }
+        .quick-actions::-webkit-scrollbar { display: none; }
+        .qa-btn {
+            flex: 0 0 auto;
+            background: var(--gray-bg);
+            border: 1.5px solid var(--gray-border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            display: flex; align-items: center; gap: 7px;
+            font-size: 13px; font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .qa-btn:active { transform: scale(0.95); background: var(--gray-light); }
+        .qa-btn i { font-size: 15px; }
+        .qa-orange { color: var(--orange); }
+        .qa-blue { color: var(--blue); }
+
+        /* ========== MENU GRID ========== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 18px;
+        }
+        .menu-card {
+            background: var(--white);
+            border: 1.5px solid var(--gray-border);
+            border-radius: var(--radius);
+            padding: 20px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34,1.3,0.64,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-card:active { transform: scale(0.94); }
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .mc-blue::before { background: var(--blue); }
+        .mc-orange::before { background: var(--orange); }
+        .mc-teal::before { background: #2dc8c8; }
+        .mc-pink::before { background: #e85d9b; }
+
+        .menu-icon {
+            width: 52px; height: 52px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; margin: 0 auto 10px;
+        }
+        .mi-blue { background: var(--blue-light); color: var(--blue); }
+        .mi-orange { background: var(--orange-light); color: var(--orange); }
+        .mi-teal { background: #e0f7f7; color: #2dc8c8; }
+        .mi-pink { background: #fde9f3; color: #e85d9b; }
+
+        .menu-card span {
+            font-family: 'Nunito', sans-serif;
+            font-size: 13px; font-weight: 700;
+            color: var(--text-main); display: block;
+        }
+        .menu-card small {
+            font-size: 11px; color: var(--text-muted);
+        }
+
+        /* ========== INTERNAL PAGE HEADER ========== */
+        .page-header {
+            background: var(--blue);
+            padding: 52px 18px 20px;
+            color: white;
+            position: sticky; top: 0; z-index: 10;
+        }
+        .page-header-row {
+            display: flex; align-items: center; gap: 10px;
+        }
+        .back-btn {
+            width: 34px; height: 34px;
+            background: rgba(255,255,255,0.18);
+            border: none; border-radius: 50%;
+            color: white; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .page-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 19px; font-weight: 800;
+        }
+
+        /* ========== HORÁRIOS ========== */
+        .search-box {
+            margin: 16px 18px 8px;
+            background: var(--gray-bg);
+            border: 1.5px solid var(--gray-border);
+            border-radius: 12px;
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px;
+        }
+        .search-box input {
+            border: none; background: none;
+            font-size: 14px; color: var(--text-main);
+            flex: 1; outline: none;
+            font-family: inherit;
+        }
+        .search-box i { color: var(--text-muted); font-size: 16px; }
+
+        .linha-list { padding: 8px 18px 100px; }
+        .linha-item {
+            background: var(--white);
+            border: 1.5px solid var(--gray-border);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .linha-item:active { transform: scale(0.97); }
+        .linha-num {
+            background: var(--blue);
+            color: white;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800; font-size: 14px;
+            border-radius: 8px;
+            padding: 6px 10px;
+            min-width: 54px;
+            text-align: center;
+        }
+        .linha-num.orange { background: var(--orange); }
+        .linha-info { flex: 1; }
+        .linha-nome { font-weight: 700; font-size: 14px; color: var(--text-main); }
+        .linha-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .linha-horarios { font-size: 11px; color: var(--blue); font-weight: 600; margin-top: 4px; }
+
+        /* ========== HORÁRIO DETALHE ========== */
+        .horario-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            padding: 14px 18px;
+        }
+        .horario-pill {
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: 700; font-size: 14px;
+            text-align: center;
+            padding: 10px 4px;
+            border-radius: 10px;
+            font-family: 'Nunito', sans-serif;
+        }
+        .horario-pill.past { opacity: 0.4; }
+        .horario-pill.next {
+            background: var(--blue); color: white;
+            box-shadow: 0 4px 12px rgba(0,69,135,0.3);
+        }
+
+        /* ========== WI-FI ========== */
+        .wifi-content { padding: 24px 18px 100px; }
+        .wifi-card {
+            background: linear-gradient(135deg, #004587, #0077cc);
+            border-radius: var(--radius);
+            padding: 28px 24px;
+            color: white; text-align: center;
+            margin-bottom: 20px;
+        }
+        .wifi-ssid {
+            font-family: 'Nunito', sans-serif;
+            font-size: 22px; font-weight: 800;
+            margin: 12px 0 4px;
+        }
+        .wifi-badge {
+            background: rgba(255,255,255,0.2);
+            border-radius: 999px;
+            padding: 4px 14px;
+            font-size: 12px; font-weight: 600;
+            display: inline-block; margin-bottom: 16px;
+        }
+        .wifi-steps { text-align: left; }
+        .wifi-step {
+            display: flex; align-items: flex-start; gap: 12px;
+            margin-bottom: 14px;
+        }
+        .step-num {
+            width: 26px; height: 26px;
+            background: var(--blue);
+            color: white; border-radius: 50%;
+            font-weight: 700; font-size: 13px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .step-text { font-size: 14px; color: var(--text-main); line-height: 1.5; }
+        .connect-btn {
+            width: 100%;
+            background: var(--blue);
+            color: white; border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 15px; font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .connect-btn:active { transform: scale(0.97); }
+        .connect-btn.connected {
+            background: var(--success);
+        }
+
+        /* ========== RECARGA ========== */
+        .recarga-content { padding: 16px 18px 100px; }
+        .valor-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 10px; margin: 16px 0;
+        }
+        .valor-btn {
+            border: 1.5px solid var(--gray-border);
+            background: var(--white);
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .valor-btn.selected {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            color: var(--blue);
+        }
+        .valor-btn:active { transform: scale(0.95); }
+        .valor-btn strong { font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; display: block; }
+        .valor-btn small { font-size: 11px; color: var(--text-muted); }
+        .valor-btn.selected small { color: var(--blue); }
+
+        .pagto-opts { display: flex; gap: 10px; margin: 8px 0 20px; flex-wrap: wrap; }
+        .pagto-opt {
+            flex: 1 1 120px;
+            border: 1.5px solid var(--gray-border);
+            background: var(--white);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer;
+            font-size: 13px; font-weight: 600;
+            transition: all 0.18s;
+        }
+        .pagto-opt.selected {
+            border-color: var(--orange);
+            background: var(--orange-light);
+            color: var(--orange);
+        }
+        .pagto-opt:active { transform: scale(0.97); }
+        .pagto-opt i { font-size: 18px; }
+
+        .action-btn {
+            width: 100%;
+            background: var(--orange);
+            color: white; border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 15px; font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 16px rgba(246,139,31,0.35);
+        }
+        .action-btn:active { transform: scale(0.97); }
+
+        /* ========== PONTOS ========== */
+        .pontos-content { padding: 16px 0 100px; }
+        .ponto-list { padding: 0 18px; }
+        .ponto-item {
+            display: flex; align-items: flex-start; gap: 12px;
+            padding: 14px;
+            border: 1.5px solid var(--gray-border);
+            border-radius: var(--radius-sm);
+            background: var(--white);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .ponto-item:active { transform: scale(0.97); }
+        .ponto-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .pi-blue { background: var(--blue-light); color: var(--blue); }
+        .pi-orange { background: var(--orange-light); color: var(--orange); }
+        .ponto-name { font-weight: 700; font-size: 14px; color: var(--text-main); }
+        .ponto-addr { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .ponto-dist {
+            font-size: 11px; font-weight: 700;
+            color: var(--blue); margin-top: 4px;
+        }
+
+        /* ========== NAV BAR ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%; max-width: 430px;
+            background: var(--white);
+            border-top: 1.5px solid var(--gray-border);
+            display: flex;
+            padding: 10px 0 18px;
+            z-index: 100;
+        }
+        .nav-item {
+            flex: 1;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 3px;
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 10px; font-weight: 600;
+            transition: color 0.2s;
+        }
+        .nav-item.active { color: var(--blue); }
+        .nav-item i { font-size: 21px; }
+
+        /* ========== ALERT / TOAST ========== */
+        .toast {
+            position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: var(--text-main); color: white;
+            padding: 10px 20px; border-radius: 999px;
+            font-size: 13px; font-weight: 600;
+            opacity: 0; transition: all 0.3s;
+            pointer-events: none; z-index: 9999;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ========== PARTIDAS VIEW ========== */
+        .filter-row {
+            display: flex; gap: 8px;
+            padding: 12px 18px 4px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            flex: 0 0 auto;
+            background: var(--gray-bg);
+            border: 1.5px solid var(--gray-border);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 12px; font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+        .filter-chip.active {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: white;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        .view::-webkit-scrollbar { width: 0; }
+        .linha-list { padding-bottom: 120px !important; }
+    </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+    <!-- Logo inline SVG inspired by the image: SenacBus with swoosh -->
+    <svg class="splash-logo" viewBox="0 0 320 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Swoosh -->
+        <ellipse cx="170" cy="28" rx="70" ry="22" fill="#f68b1f" transform="rotate(-18 170 28)"/>
+        <ellipse cx="175" cy="20" rx="40" ry="13" fill="#004587" transform="rotate(-20 175 20)"/>
+        <ellipse cx="160" cy="32" rx="55" ry="12" fill="#faa43a" transform="rotate(-10 160 32)" opacity="0.7"/>
+        <!-- Senac -->
+        <text x="16" y="110" font-family="'Nunito',sans-serif" font-weight="900" font-size="62" fill="#004587">Senac</text>
+        <!-- Bus -->
+        <text x="192" y="110" font-family="'Nunito',sans-serif" font-weight="900" font-size="62" fill="#f68b1f">Bus</text>
+    </svg>
+    <div class="splash-bar"><div class="splash-bar-inner"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+    <!-- ============ HOME ============ -->
+    <div id="view-home" class="view active">
+        <div class="home-header">
+            <div class="header-top">
+                <svg height="32" viewBox="0 0 200 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="118" cy="16" rx="45" ry="14" fill="#f68b1f" transform="rotate(-18 118 16)"/>
+                    <ellipse cx="121" cy="11" rx="26" ry="8" fill="white" opacity="0.6" transform="rotate(-20 121 11)"/>
+                    <ellipse cx="112" cy="20" rx="36" ry="7" fill="#faa43a" transform="rotate(-10 112 20)" opacity="0.5"/>
+                    <text x="8" y="68" font-family="'Nunito',sans-serif" font-weight="900" font-size="42" fill="white">Senac</text>
+                    <text x="120" y="68" font-family="'Nunito',sans-serif" font-weight="900" font-size="42" fill="#f68b1f">Bus</text>
+                </svg>
+                <button class="notif-btn"><i class="bi bi-bell"></i></button>
+            </div>
+            <p class="greeting">Bom dia, estudante <br><strong>Seu transporte inteligente 🚌</strong></p>
+        </div>
+
+        <!-- Cartão -->
+        <div class="card-section">
+            <div class="transit-card">
+                <div class="card-top">
+                    <div class="card-logo">Senac<span>Bus</span> Card</div>
+                    <div class="card-chip"></div>
+                </div>
+                <div class="card-number">**** **** **** 4452</div>
+                <div class="card-bottom">
+                    <div>
+                        <div class="card-label">Tipo</div>
+                        <div class="card-value">Estudante</div>
+                    </div>
+                    <div class="card-balance">
+                        <div class="card-label">Saldo</div>
+                        <div class="balance-amount">R$ 24,50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section-title">Ações Rápidas</div>
+        <div class="quick-actions">
+            <button class="qa-btn" onclick="navigate('view-recarga')"><i class="bi bi-plus-circle-fill qa-orange"></i> Recarregar</button>
+            <button class="qa-btn" onclick="navigate('view-partidas')"><i class="bi bi-clock-fill qa-blue"></i> Próximos</button>
+            <button class="qa-btn" onclick="navigate('view-pontos')"><i class="bi bi-geo-alt-fill" style="color:#e85d9b"></i> Pontos</button>
+            <button class="qa-btn" onclick="navigate('view-wifi')"><i class="bi bi-wifi" style="color:#2dc8c8"></i> Wi-Fi</button>
+        </div>
+
+        <!-- Menu -->
+        <div class="section-title" style="margin-top:20px">Serviços</div>
+        <div class="menu-grid">
+            <div class="menu-card mc-blue" onclick="navigate('view-horarios')">
+                <div class="menu-icon mi-blue"><i class="bi bi-clock-history"></i></div>
+                <span>Horários</span>
+                <small>Ver linhas e partidas</small>
+            </div>
+            <div class="menu-card mc-teal" onclick="navigate('view-wifi')">
+                <div class="menu-icon mi-teal"><i class="bi bi-wifi"></i></div>
+                <span>Wi-Fi a bordo</span>
+                <small>Conectar na rede</small>
+            </div>
+            <div class="menu-card mc-orange" onclick="navigate('view-recarga')">
+                <div class="menu-icon mi-orange"><i class="bi bi-credit-card-2-front-fill"></i></div>
+                <span>Recarga</span>
+                <small>Carregar cartão</small>
+            </div>
+            <div class="menu-card mc-pink" onclick="navigate('view-pontos')">
+                <div class="menu-icon mi-pink"><i class="bi bi-geo-alt-fill"></i></div>
+                <span>Pontos</span>
+                <small>Locais de recarga</small>
+            </div>
+        </div>
+        <div style="height:100px"></div>
+    </div>
+
+    <!-- ============ HORÁRIOS ============ -->
+    <div id="view-horarios" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-home')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title">Horários</div>
+            </div>
+        </div>
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Buscar linha ou destino..." oninput="filterLinhas(this.value)">
+        </div>
+        <div class="filter-row">
+            <div class="filter-chip active" onclick="setFilter(this,'Todas')">Todas</div>
+            <div class="filter-chip" onclick="setFilter(this,'Manhã')">Manhã</div>
+            <div class="filter-chip" onclick="setFilter(this,'Tarde')">Tarde</div>
+            <div class="filter-chip" onclick="setFilter(this,'Noite')">Noite</div>
+            <div class="filter-chip" onclick="setFilter(this,'Fim de Semana')">Fim de Semana</div>
+        </div>
+        <div class="linha-list" id="linha-list">
+            <!-- preenchido por JS -->
+        </div>
+    </div>
+
+    <!-- ============ DETALHE LINHA ============ -->
+    <div id="view-linha" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-horarios')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title" id="linha-title">Linha 001</div>
+            </div>
+        </div>
+        <div style="padding:14px 18px 0">
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">Próximo horário</div>
+            <div id="proximo-horario" style="font-family:'Nunito',sans-serif;font-size:28px;font-weight:800;color:var(--blue)"></div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px" id="proximo-label"></div>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--text-main);padding:16px 18px 4px">Todas as partidas</div>
+        <div class="horario-grid" id="horario-grid"></div>
+        <div style="height:100px"></div>
+    </div>
+
+    <!-- ============ PARTIDAS (alias de horarios filtrado) ============ -->
+    <div id="view-partidas" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-home')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title">Próximas Partidas</div>
+            </div>
+        </div>
+        <div style="padding:14px 18px 0;font-size:13px;color:var(--text-muted)">Horário atual: <strong id="hora-atual" style="color:var(--blue)"></strong></div>
+        <div class="linha-list" id="partidas-list"></div>
+    </div>
+
+    <!-- ============ WI-FI ============ -->
+    <div id="view-wifi" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-home')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title">Wi-Fi a bordo</div>
+            </div>
+        </div>
+        <div class="wifi-content">
+            <div class="wifi-card">
+                <i class="bi bi-wifi" style="font-size:44px;opacity:0.9"></i>
+                <div class="wifi-ssid">SenacBus_Free</div>
+                <div class="wifi-badge">Gratuito para estudantes</div>
+                <div style="font-size:13px;opacity:0.7">Velocidade até 10 Mbps</div>
+            </div>
+            <div style="font-weight:700;font-size:15px;color:var(--text-main);margin-bottom:14px;font-family:'Nunito',sans-serif">Como conectar</div>
+            <div class="wifi-steps">
+                <div class="wifi-step">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Ative o Wi-Fi do seu celular e procure a rede <strong>SenacBus_Free</strong></div>
+                </div>
+                <div class="wifi-step">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Quando o portal abrir, insira seu <strong>CPF</strong> cadastrado no cartão</div>
+                </div>
+                <div class="wifi-step">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Toque em <strong>Acessar</strong> e pronto! Navegue à vontade durante a viagem</div>
+                </div>
+            </div>
+            <button class="connect-btn" id="wifi-btn" onclick="toggleWifi()" style="margin-top:20px">
+                <i class="bi bi-wifi" id="wifi-icon"></i>
+                <span id="wifi-text">Conectar ao SenacBus_Free</span>
+            </button>
+            <div style="margin-top:16px;background:var(--gray-bg);border-radius:12px;padding:14px">
+                <div style="font-size:12px;font-weight:700;color:var(--text-main);margin-bottom:6px"><i class="bi bi-info-circle" style="color:var(--blue)"></i> Informações</div>
+                <div style="font-size:12px;color:var(--text-muted);line-height:1.6">
+                    • Disponível apenas quando o ônibus estiver em movimento<br>
+                    • Sessão encerra ao desembarcar<br>
+                    • Sem acesso a conteúdo inapropriado
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ RECARGA ============ -->
+    <div id="view-recarga" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-home')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title">Recarga do Cartão</div>
+            </div>
+        </div>
+        <div class="recarga-content">
+            <!-- Mini cartão -->
+            <div class="transit-card" style="padding:14px 18px;margin-bottom:18px">
+                <div class="card-bottom" style="align-items:center">
+                    <div>
+                        <div class="card-label">Cartão</div>
+                        <div class="card-value">**** 4452 — Estudante</div>
+                    </div>
+                    <div class="card-balance">
+                        <div class="card-label">Saldo atual</div>
+                        <div class="balance-amount">R$ 24,50</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="font-weight:700;font-size:14px;color:var(--text-main);margin-bottom:10px;font-family:'Nunito',sans-serif">Escolha o valor</div>
+            <div class="valor-grid" id="valor-grid">
+                <div class="valor-btn selected" onclick="selectValor(this,'10')"><strong>R$ 10</strong><small>10 viagens</small></div>
+                <div class="valor-btn" onclick="selectValor(this,'20')"><strong>R$ 20</strong><small>20 viagens</small></div>
+                <div class="valor-btn" onclick="selectValor(this,'30')"><strong>R$ 30</strong><small>30 viagens</small></div>
+                <div class="valor-btn" onclick="selectValor(this,'50')"><strong>R$ 50</strong><small>50 viagens</small></div>
+                <div class="valor-btn" onclick="selectValor(this,'100')"><strong>R$100</strong><small>100 viagens</small></div>
+                <div class="valor-btn" onclick="selectValor(this,'outro')"><strong>Outro</strong><small>Personalizado</small></div>
+            </div>
+
+            <div style="font-weight:700;font-size:14px;color:var(--text-main);margin:16px 0 10px;font-family:'Nunito',sans-serif">Forma de pagamento</div>
+            <div class="pagto-opts">
+                <div class="pagto-opt selected" onclick="selectPagto(this)"><i class="bi bi-phone" style="color:var(--orange)"></i> GVPay</div>
+                <div class="pagto-opt" onclick="selectPagto(this)"><i class="bi bi-phone-fill" style="color:#11c76f"></i> PicPay</div>
+                <div class="pagto-opt" onclick="selectPagto(this)"><i class="bi bi-bank" style="color:var(--blue)"></i> Banestes</div>
+            </div>
+
+            <button class="action-btn" onclick="doRecarga()">
+                <i class="bi bi-lightning-charge-fill"></i> Recarregar Agora
+            </button>
+
+            <div style="margin-top:14px;text-align:center;font-size:12px;color:var(--text-muted)">
+                Pagamentos processados pela plataforma GVBus Pay<br>
+                <a href="https://gvbus.org.br/gvbus-pay-aplicativo-sem-intermediarios-para-recarregar-seu-cartaogv/" target="_blank" style="color:var(--blue);font-weight:700">gvbus.org.br</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ PONTOS ============ -->
+    <div id="view-pontos" class="view">
+        <div class="page-header">
+            <div class="page-header-row">
+                <button class="back-btn" onclick="navigate('view-home')"><i class="bi bi-arrow-left"></i></button>
+                <div class="page-title">Pontos e Paradas</div>
+            </div>
+        </div>
+        <div class="pontos-content">
+            <div style="padding:12px 18px;background:var(--gray-bg);border-bottom:1px solid var(--gray-border)">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)">
+                    <i class="bi bi-geo-alt-fill" style="color:var(--blue)"></i>
+                    Mostrando pontos próximos a você
+                </div>
+            </div>
+
+            <!-- Mapa placeholder -->
+            <div style="background:linear-gradient(135deg,#e8f1fb 0%,#d0e4f7 100%);height:180px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+                <div style="position:absolute;inset:0;background:url('https://tile.openstreetmap.org/13/3712/5028.png') center/cover no-repeat;opacity:0.25"></div>
+                <div style="text-align:center;z-index:1">
+                    <i class="bi bi-map" style="font-size:36px;color:var(--blue);opacity:0.7"></i>
+                    <div style="font-size:13px;color:var(--blue);font-weight:700;margin-top:6px">Mapa GVBus</div>
+                    <a href="https://gvbus.org.br" target="_blank" style="font-size:11px;color:var(--blue);text-decoration:underline">Abrir mapa completo →</a>
+                </div>
+            </div>
+
+            <div style="padding:14px 18px 6px;font-weight:700;font-size:14px;color:var(--text-main);font-family:'Nunito',sans-serif">Pontos de Recarga</div>
+            <div class="ponto-list">
+                <div class="ponto-item" onclick="showToast('Abrindo rota para Senac Vitória...')">
+                    <div class="ponto-icon pi-blue"><i class="bi bi-building"></i></div>
+                    <div class="ponto-info">
+                        <div class="ponto-name">Senac Vitória — Unidade Centro</div>
+                        <div class="ponto-addr">Av. Mal. Mascarenhas de Moraes, 2223</div>
+                        <div class="ponto-dist"><i class="bi bi-signpost-2"></i> 0.8 km de você</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:var(--text-muted);align-self:center"></i>
+                </div>
+                <div class="ponto-item" onclick="showToast('Abrindo rota para Terminal Itacibá...')">
+                    <div class="ponto-icon pi-orange"><i class="bi bi-bus-front"></i></div>
+                    <div class="ponto-info">
+                        <div class="ponto-name">Terminal Itacibá</div>
+                        <div class="ponto-addr">Rod. do Sol, s/n — Cariacica</div>
+                        <div class="ponto-dist"><i class="bi bi-signpost-2"></i> 2.1 km de você</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:var(--text-muted);align-self:center"></i>
+                </div>
+                <div class="ponto-item" onclick="showToast('Abrindo rota para Terminal Laranjeiras...')">
+                    <div class="ponto-icon pi-blue"><i class="bi bi-bus-front-fill"></i></div>
+                    <div class="ponto-info">
+                        <div class="ponto-name">Terminal Laranjeiras</div>
+                        <div class="ponto-addr">Av. João Palácio, 1 — Serra</div>
+                        <div class="ponto-dist"><i class="bi bi-signpost-2"></i> 4.5 km de você</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:var(--text-muted);align-self:center"></i>
+                </div>
+                <div class="ponto-item" onclick="showToast('Abrindo rota para Lotérica Parceira...')">
+                    <div class="ponto-icon pi-orange"><i class="bi bi-shop"></i></div>
+                    <div class="ponto-info">
+                        <div class="ponto-name">Lotérica Caixa — Centro</div>
+                        <div class="ponto-addr">Rua Nestor Gomes, 87 — Vitória</div>
+                        <div class="ponto-dist"><i class="bi bi-signpost-2"></i> 5.2 km de você</div>
+                    </div>
+                    <i class="bi bi-chevron-right" style="color:var(--text-muted);align-self:center"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav" id="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="navigate('view-home')">
+            <i class="bi bi-house-fill"></i>
+            <span>Início</span>
+        </div>
+        <div class="nav-item" id="nav-horarios" onclick="navigate('view-horarios')">
+            <i class="bi bi-clock"></i>
+            <span>Horários</span>
+        </div>
+        <div class="nav-item" id="nav-recarga" onclick="navigate('view-recarga')">
+            <i class="bi bi-credit-card"></i>
+            <span>Recarga</span>
+        </div>
+        <div class="nav-item" id="nav-pontos" onclick="navigate('view-pontos')">
+            <i class="bi bi-geo-alt"></i>
+            <span>Pontos</span>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DADOS DAS LINHAS (baseado em GVBus ES) =====
+const linhas = [
+    { num: '109', nome: 'Jardim Camburi → Centro', desc: 'Via Av. Fernando Ferrari', cor: 'orange', turnos: ['Manhã','Tarde'],
+      horarios: ['05:30','06:00','06:30','07:00','07:15','07:30','08:00','08:30','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','17:30','18:00','18:30','19:00','20:00'] },
+    { num: '212', nome: 'Cariacica → Terminal Itacibá', desc: 'Via BR-101 Norte', cor: 'blue', turnos: ['Manhã','Tarde','Noite'],
+      horarios: ['05:00','05:40','06:20','07:00','07:45','08:30','10:00','12:00','14:00','16:00','18:00','19:30','21:00'] },
+    { num: '520', nome: 'Serra → Grande Vitória', desc: 'Via Terminal Laranjeiras', cor: 'blue', turnos: ['Manhã','Tarde'],
+      horarios: ['05:15','06:00','06:45','07:30','08:15','09:00','11:00','13:00','15:00','17:00','18:30','20:00'] },
+    { num: '003', nome: 'Senac ↔ UFES', desc: 'Linha especial estudantil', cor: 'orange', turnos: ['Manhã','Tarde'],
+      horarios: ['07:00','07:30','08:00','08:30','12:00','12:30','17:30','18:00','18:30','19:00'] },
+    { num: '615', nome: 'Jardim América → Vila Velha', desc: 'Via Terceira Ponte', cor: 'blue', turnos: ['Manhã','Tarde','Noite'],
+      horarios: ['05:45','06:30','07:00','07:30','08:00','09:30','11:30','13:30','15:30','17:00','18:00','19:00','20:30'] },
+    { num: '810', nome: 'Vila Velha → Vitória Centro', desc: 'Via Reta da Penha', cor: 'orange', turnos: ['Manhã','Tarde','Noite','Fim de Semana'],
+      horarios: ['06:00','06:30','07:00','07:30','08:00','10:00','12:00','14:00','16:00','17:30','19:00','21:00','22:00'] },
+];
+
+let allLinhas = [...linhas];
+let wifiConnected = false;
+let selectedValor = '10';
+let selectedPagto = null;
+
+// ===== NAVEGAÇÃO =====
+const views = ['view-home','view-horarios','view-linha','view-partidas','view-wifi','view-recarga','view-pontos'];
+const navMap = { 'view-home':'nav-home','view-horarios':'nav-horarios','view-partidas':'nav-horarios','view-recarga':'nav-recarga','view-pontos':'nav-pontos' };
+
+function navigate(id) {
+    views.forEach(v => {
+        const el = document.getElementById(v);
+        if (el) { el.classList.remove('active'); el.style.display=''; }
+    });
+    const target = document.getElementById(id);
+    if (target) { target.classList.add('active'); target.scrollTop = 0; }
+
+    // Nav bar
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navId = navMap[id];
+    if (navId) document.getElementById(navId)?.classList.add('active');
+
+    // Lógica de cada tela
+    if (id === 'view-horarios') renderLinhaList(allLinhas);
+    if (id === 'view-partidas') renderPartidas();
+    if (id === 'view-linha') {} // já chamado via openLinha
+}
+
+// ===== SPLASH =====
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('splash').classList.add('hide');
+        setTimeout(() => {
+            document.getElementById('splash').style.display = 'none';
+            const app = document.getElementById('app');
+            app.classList.add('visible');
+            navigate('view-home');
+        }, 520);
+    }, 2600);
+});
+
+// ===== LINHAS =====
+function renderLinhaList(lista) {
+    const el = document.getElementById('linha-list');
+    if (!lista.length) { el.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:14px">Nenhuma linha encontrada</div>'; return; }
+    el.innerHTML = lista.map(l => `
+        <div class="linha-item" onclick="openLinha(${linhas.indexOf(l)})">
+            <div class="linha-num ${l.cor}">${l.num}</div>
+            <div class="linha-info">
+                <div class="linha-nome">${l.nome}</div>
+                <div class="linha-desc">${l.desc}</div>
+                <div class="linha-horarios"><i class="bi bi-clock"></i> ${l.horarios.length} horários diários · ${l.turnos.join(', ')}</div>
+            </div>
+            <i class="bi bi-chevron-right" style="color:var(--text-muted)"></i>
+        </div>
+    `).join('');
+}
+
+function filterLinhas(q) {
+    const lower = q.toLowerCase();
+    allLinhas = linhas.filter(l => l.num.toLowerCase().includes(lower) || l.nome.toLowerCase().includes(lower) || l.desc.toLowerCase().includes(lower));
+    renderLinhaList(allLinhas);
+}
+
+function setFilter(chip, turno) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    allLinhas = turno === 'Todas' ? [...linhas] : linhas.filter(l => l.turnos.includes(turno));
+    renderLinhaList(allLinhas);
+}
+
+function openLinha(idx) {
+    const l = linhas[idx];
+    document.getElementById('linha-title').textContent = `Linha ${l.num}`;
+    const now = new Date();
+    const nowMin = now.getHours()*60 + now.getMinutes();
+
+    const toMin = h => { const [hh,mm] = h.split(':').map(Number); return hh*60+mm; };
+    let nextIdx = l.horarios.findIndex(h => toMin(h) > nowMin);
+    if (nextIdx === -1) nextIdx = 0;
+
+    document.getElementById('proximo-horario').textContent = l.horarios[nextIdx];
+    const diff = toMin(l.horarios[nextIdx]) - nowMin;
+    document.getElementById('proximo-label').textContent = diff > 0 ? `em ${diff} min` : 'Aguardando próximo dia';
+
+    document.getElementById('horario-grid').innerHTML = l.horarios.map((h, i) => {
+        const m = toMin(h);
+        const cls = m < nowMin ? 'past' : (i === nextIdx ? 'next' : '');
+        return `<div class="horario-pill ${cls}">${h}</div>`;
+    }).join('');
+
+    navigate('view-linha');
+}
+
+// ===== PARTIDAS =====
+function renderPartidas() {
+    const now = new Date();
+    document.getElementById('hora-atual').textContent = now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const nowMin = now.getHours()*60+now.getMinutes();
+    const toMin = h => { const [hh,mm] = h.split(':').map(Number); return hh*60+mm; };
+
+    const proximas = [];
+    linhas.forEach(l => {
+        const next = l.horarios.find(h => toMin(h) > nowMin);
+        if (next) proximas.push({ ...l, next, diff: toMin(next)-nowMin });
+    });
+    proximas.sort((a,b) => a.diff - b.diff);
+
+    const el = document.getElementById('partidas-list');
+    el.innerHTML = proximas.map(l => `
+        <div class="linha-item" onclick="openLinha(${linhas.indexOf(l)})">
+            <div class="linha-num ${l.cor}">${l.num}</div>
+            <div class="linha-info">
+                <div class="linha-nome">${l.nome}</div>
+                <div class="linha-desc">${l.desc}</div>
+                <div class="linha-horarios"><i class="bi bi-clock-fill"></i> ${l.next} — em ${l.diff} min</div>
+            </div>
+            <i class="bi bi-chevron-right" style="color:var(--text-muted)"></i>
+        </div>
+    `).join('');
+}
+
+// ===== WI-FI =====
+function toggleWifi() {
+    wifiConnected = !wifiConnected;
+    const btn = document.getElementById('wifi-btn');
+    document.getElementById('wifi-text').textContent = wifiConnected ? 'Conectado! ✓' : 'Conectar ao SenacBus_Free';
+    document.getElementById('wifi-icon').className = wifiConnected ? 'bi bi-wifi' : 'bi bi-wifi';
+    btn.classList.toggle('connected', wifiConnected);
+    showToast(wifiConnected ? 'Conectado à SenacBus_Free!' : 'Wi-Fi desconectado');
+}
+
+// ===== RECARGA =====
+function selectValor(el, val) {
+    document.querySelectorAll('.valor-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedValor = val;
+}
+function selectPagto(el) {
+    document.querySelectorAll('.pagto-opt').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+}
+function doRecarga() {
+    showToast(`Redirecionando para GVPay — R$ ${selectedValor}`);
+    setTimeout(() => {
+        window.open('https://gvbus.org.br/gvbus-pay-aplicativo-sem-intermediarios-para-recarregar-seu-cartaogv/', '_blank');
+    }, 800);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
